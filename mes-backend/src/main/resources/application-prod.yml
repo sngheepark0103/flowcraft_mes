@@ -1,0 +1,30 @@
+﻿# ============================================================
+# [운영 환경 (prod)] - 실제 서버 배포 및 운영 MySQL 연결용
+# ============================================================
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+  # 실제 운영 MySQL 데이터베이스 연결
+  datasource:
+    url: jdbc:mysql://localhost:3306/flowcraft_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: your_production_password # 실제 운영 DB 비밀번호
+
+  # H2 콘솔 보안상 비활성화
+  h2:
+    console:
+      enabled: false
+
+  # JPA 설정 (운영 환경 무결성 최우선)
+  jpa:
+    hibernate:
+      ddl-auto: validate   # [보안 핵심] 테이블을 절대 자동 수정/삭제하지 않고 일치하는지만 검증!
+    show-sql: false        # 운영 성능을 위해 불필요한 쿼리 로그 끔
+
+logging:
+  level:
+    root: INFO
+    com.flowcraft.mes: INFO

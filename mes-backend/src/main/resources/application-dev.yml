@@ -1,0 +1,34 @@
+﻿# ============================================================
+# [개발 환경 (dev)] - 내 컴퓨터 로컬 개발 및 테스트용
+# ============================================================
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+  # H2 인메모리 DB 사용 (설치 불필요, 껐다 켜면 초기화)
+  datasource:
+    url: jdbc:h2:mem:flowcraft_db;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE;MODE=MySQL
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  # H2 웹 콘솔 활성화 (http://localhost:8080/h2-console)
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  # JPA 설정
+  jpa:
+    hibernate:
+      ddl-auto: create-drop # 서버 시작 시 테이블 생성, 종료 시 삭제
+    show-sql: true          # 실행되는 SQL 전부 출력
+    properties:
+      hibernate:
+        format_sql: true    # SQL 가독성 좋게 줄바꿈
+
+logging:
+  level:
+    com.flowcraft.mes: DEBUG
+    org.hibernate.SQL: DEBUG

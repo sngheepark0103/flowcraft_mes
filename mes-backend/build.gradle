@@ -1,0 +1,50 @@
+﻿plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.2.5'
+    id 'io.spring.dependency-management' version '1.1.4'
+}
+
+group = 'com.flowcraft'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    sourceCompatibility = '21'
+}
+
+configurations {
+    compileOnly {
+        extendsFrom annotationProcessor
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // 1. Spring Web (RESTful Controller & MVC)
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+
+    // 2. Spring Data JPA (ORM & Repository)
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+
+    // 3. Validation (@NotNull, @Min 등 DTO 유효성 검증)
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+    // 4. H2 In-Memory DB (개발/학습 시 설치 없이 바로 브라우저 콘솔에서 확인 가능)
+    runtimeOnly 'com.h2database:h2'
+
+    // 5. MySQL Connector (실제 MySQL 8.0 연동 시 사용)
+    runtimeOnly 'com.mysql:mysql-connector-j'
+
+    // 6. Lombok (Getter, Setter, Builder, RequiredArgsConstructor 자동 생성)
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+
+    // 7. Testing
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}

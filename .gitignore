@@ -1,4 +1,4 @@
-﻿# ==========================================
+# ==========================================
 # Legacy Reference (절대 Git에 올리지 않는 참고용 레거시 폴더)
 # ==========================================
 sky_mes/
@@ -9,11 +9,14 @@ node_modules/
 .pnp
 .pnp.js
 
-# Build Outputs
+# Build Outputs & Gradle
 dist/
 dist-ssr/
 build/
 target/
+.gradle/
+bin/
+out/
 *.local
 
 # Environment variables & secrets

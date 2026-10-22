@@ -1,6 +1,7 @@
-﻿import React, { useState, useEffect } from 'react';
-import { Play, Pause, CheckCircle, ArrowLeft, AlertCircle, Clock, Check, X, ShieldAlert } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Play, Pause, CheckCircle, ArrowLeft, Clock, Check, ShieldAlert, Server, Plus, Minus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { popApi } from '../api';
 
 export default function PopTerminalPage() {
   const navigate = useNavigate();
@@ -11,6 +12,31 @@ export default function PopTerminalPage() {
   const [showPauseModal, setShowPauseModal] = useState(false);
   const [pauseReason, setPauseReason] = useState('');
   const [showCompleteModal, setShowCompleteModal] = useState(false);
+  const [backendConnected, setBackendConnected] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // 백엔드에서 최신 작업 실적 동기화
+  useEffect(() => {
+    const loadLatestExecution = async () => {
+      try {
+        const execution = await popApi.getLatestExecution();
+        if (execution) {
+          setBackendConnected(true);
+          if (execution.status) {
+            setStatus(execution.status);
+          }
+          if (execution.goodQty) setGoodQty(Number(execution.goodQty));
+          if (execution.defectQty) setDefectQty(Number(execution.defectQty));
+        } else {
+          setBackendConnected(true);
+        }
+      } catch {
+        // 백엔드가 아직 실행 전이어도 데모 모드로 안전하게 유지
+        setBackendConnected(false);
+      }
+    };
+    loadLatestExecution();
+  }, []);
 
   // 실시간 타이머
   useEffect(() => {
@@ -30,19 +56,72 @@ export default function PopTerminalPage() {
     return `${h}:${m}:${s}`;
   };
 
-  const handleStart = () => {
-    setStatus('RUNNING');
+  // 작업 착공 (START)
+  const handleStart = async () => {
+    setIsSubmitting(true);
+    try {
+      await popApi.startWork({
+        workOrderNo: 'WO-20261021-008',
+        workerId: 'EMP-9612',
+        workerName: '박승희 연구원',
+        machineCode: 'CNC-LATHE-02',
+      });
+      setBackendConnected(true);
+    } catch {
+      // 로컬 데모 모드 폴백
+    } finally {
+      setStatus('RUNNING');
+      setIsSubmitting(false);
+    }
   };
 
-  const handlePauseSelect = (reason) => {
+  // 일시정지 (PAUSE)
+  const handlePauseSelect = async (reason) => {
+    setIsSubmitting(true);
     setPauseReason(reason);
-    setStatus('PAUSED');
-    setShowPauseModal(false);
+    try {
+      await popApi.pauseWork(reason);
+      setBackendConnected(true);
+    } catch {
+      // 로컬 데모 모드 폴백
+    } finally {
+      setStatus('PAUSED');
+      setShowPauseModal(false);
+      setIsSubmitting(false);
+    }
   };
 
-  const handleComplete = () => {
-    setStatus('DONE');
-    setShowCompleteModal(false);
+  // 재개 (RESUME)
+  const handleResume = async () => {
+    setIsSubmitting(true);
+    try {
+      await popApi.resumeWork();
+      setBackendConnected(true);
+    } catch {
+      // 로컬 데모 모드 폴백
+    } finally {
+      setStatus('RUNNING');
+      setIsSubmitting(false);
+    }
+  };
+
+  // 완료 (COMPLETE)
+  const handleComplete = async () => {
+    setIsSubmitting(true);
+    try {
+      await popApi.completeWork({
+        goodQty,
+        defectQty,
+        defectReason: defectQty > 0 ? '치구 정밀도 편차' : null,
+      });
+      setBackendConnected(true);
+    } catch {
+      // 로컬 데모 모드 폴백
+    } finally {
+      setStatus('DONE');
+      setShowCompleteModal(false);
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -96,7 +175,24 @@ export default function PopTerminalPage() {
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+          {/* 백엔드 연동 상태 */}
+          <div style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            padding: '6px 12px',
+            borderRadius: '20px',
+            fontSize: '0.75rem',
+            fontWeight: 600,
+            background: backendConnected ? 'rgba(16, 185, 129, 0.15)' : 'rgba(245, 158, 11, 0.15)',
+            border: `1px solid ${backendConnected ? '#10b981' : '#f59e0b'}`,
+            color: backendConnected ? '#34d399' : '#fbbf24',
+          }}>
+            <Server size={12} />
+            {backendConnected ? 'H2 DB 실시간 연동' : '데모 모드'}
+          </div>
+
           <div style={{ textAlign: 'right' }}>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>담당 작업자</div>
             <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>박승희 연구원 (EMP-9612)</div>
@@ -113,7 +209,7 @@ export default function PopTerminalPage() {
           }}>
             {status === 'READY' && '● 착공 대기 (READY)'}
             {status === 'RUNNING' && '● 정상 가동 중 (RUNNING)'}
-            {status === 'PAUSED' && `▲ 일시정지 (${pauseReason})`}
+            {status === 'PAUSED' && `▲ 일시정지 (${pauseReason || '비가동'})`}
             {status === 'DONE' && '✔ 생산 완료 (COMPLETED)'}
           </div>
         </div>
@@ -163,12 +259,40 @@ export default function PopTerminalPage() {
             <div style={{ width: '1px', background: 'var(--border-color)' }} />
             <div style={{ textAlign: 'center' }}>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>양품 실적 (Good)</div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 800, fontFamily: 'var(--font-mono)', color: '#34d399' }}>{goodQty}</div>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                <button
+                  onClick={() => setGoodQty((q) => Math.max(0, q - 1))}
+                  style={{ background: 'transparent', border: 'none', color: '#9ca3af', cursor: 'pointer' }}
+                >
+                  <Minus size={14} />
+                </button>
+                <div style={{ fontSize: '1.6rem', fontWeight: 800, fontFamily: 'var(--font-mono)', color: '#34d399' }}>{goodQty}</div>
+                <button
+                  onClick={() => setGoodQty((q) => q + 1)}
+                  style={{ background: 'transparent', border: 'none', color: '#9ca3af', cursor: 'pointer' }}
+                >
+                  <Plus size={14} />
+                </button>
+              </div>
             </div>
             <div style={{ width: '1px', background: 'var(--border-color)' }} />
             <div style={{ textAlign: 'center' }}>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>불량 수량 (Defect)</div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 800, fontFamily: 'var(--font-mono)', color: '#f87171' }}>{defectQty}</div>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                <button
+                  onClick={() => setDefectQty((q) => Math.max(0, q - 1))}
+                  style={{ background: 'transparent', border: 'none', color: '#9ca3af', cursor: 'pointer' }}
+                >
+                  <Minus size={14} />
+                </button>
+                <div style={{ fontSize: '1.6rem', fontWeight: 800, fontFamily: 'var(--font-mono)', color: '#f87171' }}>{defectQty}</div>
+                <button
+                  onClick={() => setDefectQty((q) => q + 1)}
+                  style={{ background: 'transparent', border: 'none', color: '#9ca3af', cursor: 'pointer' }}
+                >
+                  <Plus size={14} />
+                </button>
+              </div>
             </div>
           </div>
 
@@ -186,36 +310,62 @@ export default function PopTerminalPage() {
         flex: 1,
         minHeight: '220px'
       }}>
-        {/* START Button */}
-        <button
-          onClick={handleStart}
-          id="btn-pop-start"
-          disabled={status === 'RUNNING'}
-          style={{
-            background: status === 'RUNNING' ? 'rgba(16, 185, 129, 0.2)' : 'linear-gradient(135deg, #059669 0%, #10b981 100%)',
-            color: '#fff',
-            border: '2px solid #10b981',
-            borderRadius: 'var(--radius-lg)',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '12px',
-            cursor: status === 'RUNNING' ? 'default' : 'pointer',
-            boxShadow: status === 'RUNNING' ? 'none' : '0 10px 30px rgba(16, 185, 129, 0.4)',
-            transition: 'all 0.2s'
-          }}
-        >
-          <Play size={44} fill="#fff" />
-          <span style={{ fontSize: '1.6rem', fontWeight: 900 }}>작업 착공 (START)</span>
-          <span style={{ fontSize: '0.85rem', color: '#a7f3d0' }}>설비 가동 시작 및 타이머 계측</span>
-        </button>
+        {/* START / RESUME Button */}
+        {status === 'PAUSED' ? (
+          <button
+            onClick={handleResume}
+            id="btn-pop-resume"
+            disabled={isSubmitting}
+            style={{
+              background: 'linear-gradient(135deg, #059669 0%, #10b981 100%)',
+              color: '#fff',
+              border: '2px solid #10b981',
+              borderRadius: 'var(--radius-lg)',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '12px',
+              cursor: 'pointer',
+              boxShadow: '0 10px 30px rgba(16, 185, 129, 0.4)',
+              transition: 'all 0.2s'
+            }}
+          >
+            <Play size={44} fill="#fff" />
+            <span style={{ fontSize: '1.6rem', fontWeight: 900 }}>작업 재개 (RESUME)</span>
+            <span style={{ fontSize: '0.85rem', color: '#a7f3d0' }}>비가동 종료 및 가동 재개</span>
+          </button>
+        ) : (
+          <button
+            onClick={handleStart}
+            id="btn-pop-start"
+            disabled={status === 'RUNNING' || isSubmitting}
+            style={{
+              background: status === 'RUNNING' ? 'rgba(16, 185, 129, 0.2)' : 'linear-gradient(135deg, #059669 0%, #10b981 100%)',
+              color: '#fff',
+              border: '2px solid #10b981',
+              borderRadius: 'var(--radius-lg)',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '12px',
+              cursor: status === 'RUNNING' ? 'default' : 'pointer',
+              boxShadow: status === 'RUNNING' ? 'none' : '0 10px 30px rgba(16, 185, 129, 0.4)',
+              transition: 'all 0.2s'
+            }}
+          >
+            <Play size={44} fill="#fff" />
+            <span style={{ fontSize: '1.6rem', fontWeight: 900 }}>작업 착공 (START)</span>
+            <span style={{ fontSize: '0.85rem', color: '#a7f3d0' }}>설비 가동 시작 및 타이머 계측</span>
+          </button>
+        )}
 
         {/* PAUSE Button */}
         <button
           onClick={() => setShowPauseModal(true)}
           id="btn-pop-pause"
-          disabled={status !== 'RUNNING'}
+          disabled={status !== 'RUNNING' || isSubmitting}
           style={{
             background: status !== 'RUNNING' ? 'rgba(245, 158, 11, 0.1)' : 'linear-gradient(135deg, #d97706 0%, #f59e0b 100%)',
             color: '#fff',
@@ -241,6 +391,7 @@ export default function PopTerminalPage() {
         <button
           onClick={() => setShowCompleteModal(true)}
           id="btn-pop-complete"
+          disabled={isSubmitting}
           style={{
             background: 'linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%)',
             color: '#fff',

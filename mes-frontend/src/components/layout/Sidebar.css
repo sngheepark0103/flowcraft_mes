@@ -1,0 +1,182 @@
+/* Sidebar Component Styles */
+.sidebar-container {
+  width: 240px;
+  border-right: 1px solid var(--border-color);
+  background: rgba(11, 15, 25, 0.95);
+  display: flex;
+  flex-direction: column;
+  justifyContent: space-between;
+  padding: 16px 8px;
+  height: calc(100vh - 64px);
+  overflow-y: auto;
+}
+
+.sidebar-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sidebar-section-title {
+  padding: 4px 12px 8px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.sidebar-section-title.bordered {
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding-top: 12px;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* NavLinks */
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  justifyContent: space-between;
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  background: transparent;
+  font-weight: 500;
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition: all 0.15s ease;
+  border: 1px solid transparent;
+}
+
+.sidebar-link:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.sidebar-link.active {
+  color: #fff;
+  background: rgba(59, 130, 246, 0.18);
+  border-color: rgba(59, 130, 246, 0.3);
+  font-weight: 600;
+}
+
+.sidebar-link.highlight {
+  color: #38bdf8;
+  font-weight: 600;
+}
+
+.sidebar-link.highlight:hover {
+  background: rgba(56, 189, 248, 0.1);
+}
+
+/* Master Accordion Button */
+.sidebar-accordion-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justifyContent: space-between;
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s ease;
+}
+
+.sidebar-accordion-btn:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.sidebar-accordion-btn.open {
+  color: #fff;
+  background: rgba(59, 130, 246, 0.12);
+  font-weight: 700;
+}
+
+/* Submenu tree */
+.sidebar-submenu-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 12px;
+  margin-top: 2px;
+  border-left: 2px solid rgba(255, 255, 255, 0.08);
+  margin-left: 14px;
+}
+
+.sidebar-sublink {
+  display: block;
+  padding: 7px 12px;
+  border-radius: var(--radius-md);
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  font-weight: 400;
+  text-decoration: none;
+  transition: all 0.12s ease;
+}
+
+.sidebar-sublink:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.sidebar-sublink.active {
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.1);
+  font-weight: 600;
+}
+
+/* User Profile footer */
+.sidebar-user-footer {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justifyContent: space-between;
+  margin-top: 16px;
+}
+
+.sidebar-user-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sidebar-user-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.sidebar-user-role {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+}
+
+.sidebar-logout-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  transition: color 0.15s ease;
+}
+
+.sidebar-logout-btn:hover {
+  color: #f87171;
+}

@@ -1,89 +1,140 @@
-﻿import React from 'react';
-import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, FileSpreadsheet, Cog, PackageCheck, BarChart3, Database } from 'lucide-react';
+import React, { useState } from 'react';
+import { NavLink, useNavigate, useLocation } from 'react-router-dom';
+import { ChevronDown, ChevronRight, LogOut } from 'lucide-react';
+import userStore from '../../store/userStore';
+import { RoleLabels } from '../../models/Role';
+import './Sidebar.css';
 
 export default function Sidebar() {
-  const menuItems = [
-    { to: '/', label: '통합 모니터링', icon: LayoutDashboard },
-    { to: '/orders', label: '수주 및 생산지시', icon: FileSpreadsheet },
-    { to: '/master', label: '기준정보 관리 (BOM)', icon: Database },
-    { to: '/inventory', label: '재고 및 출하관리', icon: PackageCheck },
-    { to: '/analytics', label: '설비 부하율 분석', icon: BarChart3 },
+  const navigate = useNavigate();
+  const location = useLocation();
+  const currentUser = userStore((state) => state.user);
+  const clearCurrentUser = userStore((state) => state.clearCurrentUser);
+
+  // 기준정보 소메뉴 열림/닫힘 상태
+  const isMasterPath = location.pathname.startsWith('/master');
+  const [isMasterOpen, setIsMasterOpen] = useState(true);
+
+  const handleLogout = () => {
+    clearCurrentUser();
+    navigate('/login');
+  };
+
+  // 기준정보 하위 10개 소메뉴 목록
+  const masterSubMenus = [
+    { to: '/master/products', label: '제품정보' },
+    { to: '/master/materials', label: '자재정보' },
+    { to: '/master/equipments', label: '설비정보' },
+    { to: '/master/users', label: '사용자정보' },
+    { to: '/master/partners', label: '거래처정보' },
+    { to: '/master/tools', label: '치공구정보' },
+    { to: '/master/roles', label: '권한관리' },
+    { to: '/master/tact-times', label: '표준공수관리' },
+    { to: '/master/notices', label: '공지사항' },
+  ];
+
+  // MES 핵심 업무 10개 대메뉴 목록
+  const coreMenus = [
+    { to: '/material', label: '자재관리' },
+    { to: '/orders', label: '영업관리' },
+    { to: '/document', label: '문서관리' },
+    { to: '/production', label: '생산관리' },
+    { to: '/shipping', label: '출하관리' },
+    { to: '/inventory', label: '재고관리' },
+    { to: '/equipment', label: '설비관리' },
+    { to: '/quality', label: '품질관리' },
+    { to: '/system', label: '시스템관리' },
+    { to: '/scm', label: 'SCM관리' },
   ];
 
   return (
-    <aside style={{
-      width: '240px',
-      borderRight: '1px solid var(--border-color)',
-      background: 'rgba(11, 15, 25, 0.95)',
-      display: 'flex',
-      flexDirection: 'column',
-      justifyContent: 'space-between',
-      padding: '20px 12px',
-      height: 'calc(100vh - 64px)'
-    }}>
-      <div>
-        <div style={{ padding: '0 12px 12px', fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-          Manufacturing Core
+    <aside className="sidebar-container">
+      <div className="sidebar-content">
+        {/* 1. 상단 관제 메뉴 */}
+        <div>
+          <div className="sidebar-section-title">생산 관제</div>
+          <nav className="sidebar-nav">
+            <NavLink
+              to="/"
+              className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
+            >
+              현황판 (종합 모니터링)
+            </NavLink>
+            <NavLink
+              to="/pop"
+              target="_blank"
+              className="sidebar-link highlight"
+            >
+              현장단말기 (POP 태블릿) ↗
+            </NavLink>
+          </nav>
         </div>
-        <nav style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          {menuItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                style={({ isActive }) => ({
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '12px',
-                  padding: '10px 14px',
-                  borderRadius: 'var(--radius-md)',
-                  color: isActive ? '#fff' : 'var(--text-muted)',
-                  background: isActive ? 'linear-gradient(135deg, rgba(59, 130, 246, 0.2) 0%, rgba(37, 99, 235, 0.1) 100%)' : 'transparent',
-                  border: isActive ? '1px solid rgba(59, 130, 246, 0.35)' : '1px solid transparent',
-                  fontWeight: isActive ? 600 : 500,
-                  fontSize: '0.875rem',
-                  textDecoration: 'none',
-                  transition: 'all 0.15s'
-                })}
+
+        {/* 2. MES 핵심 업무 메뉴 */}
+        <div>
+          <div className="sidebar-section-title bordered">MES 핵심 업무</div>
+
+          <nav className="sidebar-nav">
+            {/* [1] 기준정보 (소메뉴 아코디언) */}
+            <div>
+              <button
+                onClick={() => setIsMasterOpen(!isMasterOpen)}
+                className={`sidebar-accordion-btn ${isMasterPath ? 'open' : ''}`}
               >
-                <Icon size={18} />
-                <span>{item.label}</span>
+                <span>기준정보</span>
+                {isMasterOpen ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+              </button>
+
+              {/* 기준정보 하위 소메뉴 10개 */}
+              {isMasterOpen && (
+                <div className="sidebar-submenu-tree">
+                  {masterSubMenus.map((sub) => (
+                    <NavLink
+                      key={sub.to}
+                      to={sub.to}
+                      className={({ isActive }) => `sidebar-sublink ${isActive ? 'active' : ''}`}
+                    >
+                      {sub.label}
+                    </NavLink>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* [2 ~ 11] 나머지 10개 대메뉴 */}
+            {coreMenus.map((menu) => (
+              <NavLink
+                key={menu.to}
+                to={menu.to}
+                className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
+              >
+                {menu.label}
               </NavLink>
-            );
-          })}
-        </nav>
+            ))}
+          </nav>
+        </div>
       </div>
 
-      {/* User Info card */}
-      <div style={{
-        background: 'rgba(255, 255, 255, 0.03)',
-        border: '1px solid var(--border-color)',
-        borderRadius: 'var(--radius-md)',
-        padding: '12px',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '10px'
-      }}>
-        <div style={{
-          width: '32px',
-          height: '32px',
-          borderRadius: '50%',
-          background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontWeight: 700,
-          fontSize: '0.8rem',
-          color: '#fff'
-        }}>
-          박
+      {/* 3. 하단 사용자 정보 & 로그아웃 */}
+      <div className="sidebar-user-footer">
+        <div className="sidebar-user-info">
+          <div>
+            <div className="sidebar-user-name">
+              {currentUser?.workerName || '박승희 연구원'}
+            </div>
+            <div className="sidebar-user-role">
+              {currentUser?.role ? RoleLabels[currentUser.role] : '시스템 관리자'}
+            </div>
+          </div>
         </div>
-        <div>
-          <div style={{ fontSize: '0.8rem', fontWeight: 600, color: '#fff' }}>박승희 연구원</div>
-          <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)' }}>생산기술 / 시스템관리</div>
-        </div>
+
+        <button
+          onClick={handleLogout}
+          title="로그아웃"
+          className="sidebar-logout-btn"
+        >
+          <LogOut size={16} />
+        </button>
       </div>
     </aside>
   );

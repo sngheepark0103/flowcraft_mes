@@ -1,4 +1,4 @@
-﻿package com.flowcraft.mes.domain.item.controller;
+package com.flowcraft.mes.domain.item.controller;
 
 import com.flowcraft.mes.domain.item.entity.Item;
 import com.flowcraft.mes.domain.item.repository.ItemRepository;
@@ -21,6 +21,7 @@ public class ItemController {
 
     @GetMapping
     public ApiResponse<List<Item>> getItems() {
+        // db에서 품목 목록을 조회
         List<Item> items = itemRepository.findAll();
         return ApiResponse.success(items);
     }

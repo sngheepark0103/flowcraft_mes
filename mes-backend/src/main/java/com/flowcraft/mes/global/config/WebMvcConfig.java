@@ -1,4 +1,4 @@
-﻿package com.flowcraft.mes.global.config;
+package com.flowcraft.mes.global.config;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.jpa.repository.config.EnableJpaAuditing;

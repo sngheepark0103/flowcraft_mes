@@ -1,4 +1,4 @@
-﻿package com.flowcraft.mes.domain.item.repository;
+package com.flowcraft.mes.domain.item.repository;
 
 import com.flowcraft.mes.domain.item.entity.Item;
 import com.flowcraft.mes.domain.item.entity.ItemType;

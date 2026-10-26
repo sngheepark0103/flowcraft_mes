@@ -1,4 +1,4 @@
-﻿package com.flowcraft.mes.global.common;
+package com.flowcraft.mes.global.common;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.EntityListeners;

@@ -1,4 +1,4 @@
-﻿package com.flowcraft.mes.domain.pop.entity;
+package com.flowcraft.mes.domain.pop.entity;
 
 import com.flowcraft.mes.global.common.BaseTimeEntity;
 import jakarta.persistence.*;

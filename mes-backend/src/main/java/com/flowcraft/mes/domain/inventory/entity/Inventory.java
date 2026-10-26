@@ -1,4 +1,4 @@
-﻿package com.flowcraft.mes.domain.inventory.entity;
+package com.flowcraft.mes.domain.inventory.entity;
 
 import com.flowcraft.mes.domain.item.entity.Item;
 import com.flowcraft.mes.global.common.BaseTimeEntity;

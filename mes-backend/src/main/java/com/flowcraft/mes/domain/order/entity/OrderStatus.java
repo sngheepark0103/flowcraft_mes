@@ -1,4 +1,4 @@
-﻿package com.flowcraft.mes.domain.order.entity;
+package com.flowcraft.mes.domain.order.entity;
 
 public enum OrderStatus {
     RECEIVED("수주접수"),

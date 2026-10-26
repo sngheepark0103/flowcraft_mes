@@ -1,4 +1,4 @@
-﻿package com.flowcraft.mes.domain.order.entity;
+package com.flowcraft.mes.domain.order.entity;
 
 import com.flowcraft.mes.domain.item.entity.Item;
 import com.flowcraft.mes.global.common.BaseTimeEntity;

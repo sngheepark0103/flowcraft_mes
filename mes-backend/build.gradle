@@ -1,4 +1,11 @@
-﻿plugins {
+// Node.js 로 치면 package.json 이다.
+// Node.js에서는 npm install express로 Express를 설치했다면,
+// Spring Boot에서는 build.gradle에 의존성을 선언하고 Gradle이 다운로드하도록 하는 거야.
+// plugins : 어떤 기능을 사용할 것인가?
+// java : java프로젝트를 빌드하는 기능 활성화
+// org.springframework.boot : spring boot 애플리케이션을 빌드하고 실행할 수 있도록 기능 추가
+// 여기서 plugin은 gradle에 기능을 추가하는 확장 프로그램이라고 생각하면 된다.
+plugins {
     id 'java'
     id 'org.springframework.boot' version '3.2.5'
     id 'io.spring.dependency-management' version '1.1.4'
@@ -7,6 +14,8 @@
 group = 'com.flowcraft'
 version = '0.0.1-SNAPSHOT'
 
+//어떤 java 버전으로 컴파일 할 것인가
+// 단, 이 설정이 gradle 자체를 실행하는 java 버전까지 무조건 21로 변경하는 것은 아니다.
 java {
     sourceCompatibility = '21'
 }
@@ -17,10 +26,13 @@ configurations {
     }
 }
 
+// 라이브러리를 어디서 가져올 것인가? mavenCentral()은 Maven Central이라는 라이브러리 저장소를 의미한다.
+// Gradle도 Maven Central에 등록된 라이브러리를 다운로드할 수 있다.
 repositories {
     mavenCentral()
 }
 
+// 어떤 라이브러리가 필요한가.
 dependencies {
     // 1. Spring Web (RESTful Controller & MVC)
     implementation 'org.springframework.boot:spring-boot-starter-web'

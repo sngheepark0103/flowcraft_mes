@@ -1,4 +1,5 @@
-﻿package com.flowcraft.mes.global.config;
+// config 은 웹 설정, 초기 데이터 생성을 위해 있는 폴더이다.
+package com.flowcraft.mes.global.config;
 
 import com.flowcraft.mes.domain.inventory.entity.Inventory;
 import com.flowcraft.mes.domain.inventory.repository.InventoryRepository;

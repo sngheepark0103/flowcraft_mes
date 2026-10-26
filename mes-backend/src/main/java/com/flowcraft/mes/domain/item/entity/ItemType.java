@@ -1,4 +1,4 @@
-﻿package com.flowcraft.mes.domain.item.entity;
+package com.flowcraft.mes.domain.item.entity;
 
 public enum ItemType {
     PRODUCT("완제품"),

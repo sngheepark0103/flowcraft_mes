@@ -1,4 +1,4 @@
-﻿package com.flowcraft.mes.domain.pop.entity;
+package com.flowcraft.mes.domain.pop.entity;
 
 public enum ExecutionStatus {
     READY("대기"),

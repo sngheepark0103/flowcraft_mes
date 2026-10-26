@@ -3,6 +3,9 @@
 # ==========================================
 sky_mes/
 legacy_sky_mes/
+ship_frontend/
+shipbackend/
+OPCModbusUAServer-master/
 
 # Dependencies
 node_modules/

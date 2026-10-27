@@ -55,6 +55,14 @@ dependencies {
 
     // 7. Testing
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
+
+    // 8. Spring Security (인증 및 권한 인가)
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+
+    // 9. JWT (JSON Web Token 최신 0.12.6 버전)
+    implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
+    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
 }
 
 tasks.named('test') {

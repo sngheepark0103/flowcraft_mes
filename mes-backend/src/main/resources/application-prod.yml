@@ -1,5 +1,6 @@
 # ============================================================
 # [운영 환경 (prod)] - 실제 서버 배포 및 운영 MySQL 연결용
+# 모든 민감 정보는 Docker 환경변수(.env)에서만 주입받습니다.
 # ============================================================
 spring:
   config:
@@ -8,10 +9,11 @@ spring:
 
   # 실제 운영 MySQL 데이터베이스 연결
   datasource:
-    url: jdbc:mysql://localhost:3306/flowcraft_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+    # 도커 내부에서는 localhost 대신 서비스 이름인 'mysql'로 접속합니다.
+    url: jdbc:mysql://${DB_HOST:mysql}:${DB_PORT:3306}/${DB_NAME:flowcraft_db}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8
     driver-class-name: com.mysql.cj.jdbc.Driver
-    username: root
-    password: your_production_password # 실제 운영 DB 비밀번호
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
 
   # H2 콘솔 보안상 비활성화
   h2:
@@ -28,3 +30,10 @@ logging:
   level:
     root: INFO
     com.flowcraft.mes: INFO
+
+# JWT (운영 환경 보안 설정)
+jwt :
+  # 운영 서버에서는 무조건 서버 환경변수(JWT_SECRET)에서만 주입받도록 강제
+  secret : ${JWT_SECRET}
+  # 운영 환경에서는 보안을 위해 토큰 유효시간을 1시간으로 제한 (1000 * 60 * 60 = 3600000ms)
+  expiration : 3600000

@@ -32,3 +32,12 @@ logging:
   level:
     com.flowcraft.mes: DEBUG
     org.hibernate.SQL: DEBUG
+
+
+# JWT (Json Web Token) 설정
+jwt :
+  # Base64로 인코딩된 안전한 256비트(32바이트 이상) 비밀키
+  # 전자 서명을 만들고 검증하는 키. dev에서는 그냥 놔도도 되지만 prod 실제운영환경에서는 이렇게 두면 절대 안됨.
+  secret : c29tZS1zZWNyZXQta2V5LWZvci1mbG93Y3JhZnQtbWVzLXByb2plY3QtMjAyNi1qd3QtdG9rZW4tc2VjdXJpdHk=
+  # 토큰 유효 시간 : 24시간 (밀리초 단위 : 1000ms * 60s *60m *24 = 86400000ms)
+  expiration : 86400000

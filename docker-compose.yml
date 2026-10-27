@@ -1,0 +1,45 @@
+version: '3.8'
+services:
+  # 1. 운영용 MySQL 8.0 데이터베이스
+  mysql:
+    image: mysql:8.0
+    container_name: flowcraft-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      # 🔒 [대기업 보안 필수]: MySQL 포트를 외부 인터넷에 노출하지 않음!
+      # 백엔드는 같은 내부망(flowcraft-net) 안에서 mysql:3306으로 안전하게 직통 통신합니다.
+      # ports:
+      #   - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - flowcraft-net
+  # 2. 스프링 부트 MES 백엔드
+  mes-backend:
+    build:
+      context: ./mes-backend
+      dockerfile: mes-backend/Dockerfile
+    container_name: flowcraft-backend
+    restart: always
+    depends_on:
+      - mysql
+    ports:
+      - "8080:8080"
+    env_file:
+      - ./mes-backend/.env   # 💡 바로 여기서 우리가 만든 .env 파일의 모든 비밀키를 주입합니다!
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - DB_HOST=mysql
+      - DB_PORT=3306
+    networks:
+      - flowcraft-net
+networks:
+  flowcraft-net:
+    driver: bridge
+volumes:
+  mysql_data:
+  

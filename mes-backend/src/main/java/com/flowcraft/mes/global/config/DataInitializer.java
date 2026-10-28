@@ -1,4 +1,3 @@
-// config 은 웹 설정, 초기 데이터 생성을 위해 있는 폴더이다.
 package com.flowcraft.mes.global.config;
 
 import com.flowcraft.mes.domain.inventory.entity.Inventory;
@@ -14,16 +13,22 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * [학습 포인트 - 초기 샘플 데이터 로더]
- * 애플리케이션 시작 시(CommandLineRunner) 테스트와 학습에 필요한 
- * 품목, 수주, 재고 샘플 데이터를 메모리 DB에 자동으로 채워 넣습니다.
+ * 로컬 개발 및 테스트 환경({@code dev} 프로파일) 전용 초기 마스터 데이터 시드(Seed) 로더.
+ *
+ * <p>애플리케이션 구동 시({@link CommandLineRunner}) H2 인메모리 데이터베이스에
+ * 품목 마스터, 수주, 재고 원장 및 POP 작업 실적 샘플 데이터를 자동으로 적재한다.</p>
+ *
+ * <p>운영 환경({@code prod})에서는 {@link Profile @Profile("dev")} 제약에 의해
+ * 기동이 원천 배제되어 프로덕션 데이터베이스의 오염을 방지한다.</p>
  */
 @Slf4j
+@Profile("dev")
 @Configuration
 @RequiredArgsConstructor
 public class DataInitializer implements CommandLineRunner {
@@ -37,7 +42,7 @@ public class DataInitializer implements CommandLineRunner {
     public void run(String... args) {
         log.info(">>> FlowCraft MES 초기 마스터 데이터 로딩 시작...");
 
-        // 1. 품목 등록
+        // 1. 품목 마스터 등록
         Item shaft = Item.builder()
                 .itemCode("SPINDLE-SHAFT-200")
                 .itemName("정밀 고속 스핀들 샤프트")

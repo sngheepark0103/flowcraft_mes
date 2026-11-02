@@ -61,7 +61,7 @@ public class UserPrincipal implements UserDetails {
                 .password(user.getPassword())
                 .name(user.getName())
                 .plantCode(user.getPlantCode())
-                .authorities(Collections.singletonList(authority))
+                .authorities(Collections.singletonList(authority))   // 반환결과 : List<GrantedAuthority> [SimpleGrantedAuthority("Role_ADMIN")]
                 .build();
     }
 

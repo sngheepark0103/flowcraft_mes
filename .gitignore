@@ -31,6 +31,8 @@ out/
 .idea/
 *.iml
 .vscode/
+.postman/
+postman/
 *.suo
 *.ntvs*
 *.njsproj

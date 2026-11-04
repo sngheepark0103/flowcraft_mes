@@ -9,11 +9,15 @@ import com.flowcraft.mes.domain.order.entity.Order;
 import com.flowcraft.mes.domain.order.repository.OrderRepository;
 import com.flowcraft.mes.domain.pop.entity.WorkExecution;
 import com.flowcraft.mes.domain.pop.repository.WorkExecutionRepository;
+import com.flowcraft.mes.domain.user.entity.Role;
+import com.flowcraft.mes.domain.user.entity.User;
+import com.flowcraft.mes.domain.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -37,6 +41,8 @@ public class DataInitializer implements CommandLineRunner {
     private final OrderRepository orderRepository;
     private final InventoryRepository inventoryRepository;
     private final WorkExecutionRepository workExecutionRepository;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     public void run(String... args) {
@@ -96,5 +102,29 @@ public class DataInitializer implements CommandLineRunner {
         workExecutionRepository.save(exec);
 
         log.info(">>> FlowCraft MES 초기 마스터 데이터 로딩 완료!");
+
+        // 5. 시스템 사용자(작업자/관리자) 초기 계정 등록 (비밀번호: 1234)
+        if (!userRepository.existsByWorkerId("EMP-9612")) {
+            User adminUser = User.builder()
+                    .workerId("EMP-9612")
+                    .password(passwordEncoder.encode("1234")) // BCrypt 단방향 암호화
+                    .name("박승희 관리자")
+                    .department("스마트제조혁신팀")
+                    .plantCode("PLANT-ULSAN")
+                    .role(Role.ROLE_ADMIN)
+                    .build();
+            userRepository.save(adminUser);
+        }
+        if (!userRepository.existsByWorkerId("EMP-1001")) {
+            User workerUser = User.builder()
+                    .workerId("EMP-1001")
+                    .password(passwordEncoder.encode("1234"))
+                    .name("김철수 작업자")
+                    .department("가공1팀")
+                    .plantCode("PLANT-CHANGWON") // 타 공장 (BOLA 테스트용)
+                    .role(Role.ROLE_WORKER)
+                    .build();
+            userRepository.save(workerUser);
+        }
     }
 }

@@ -51,19 +51,32 @@ public class JwtProvider {
      *
      * @param workerId 작업자 사번 (토큰 식별자 Subject)
      * @param role     사용자 권한 (예: ROLE_ADMIN, ROLE_WORKER)
+     * @param plantCode 소속 사업장 코드 (예: PLANT-ULSAN - BOLA 방어용)
      * @return         서명된 JWT 문자열
      */
-    public String generateToken(String workerId, String role) {
+    public String generateToken(String workerId, String role, String plantCode) {
         long now = System.currentTimeMillis();
         Date validity = new Date(now + tokenValidityInMilliseconds);
 
         return Jwts.builder()
                 .subject(workerId)                  // 사번 식별자
                 .claim("role", role)          // 인가용 권한 클레임
+                .claim("plantCode", plantCode)      // BOLA 멀티 팩토리 격리용 공장 코드
                 .issuedAt(new Date(now))            // 토큰 발행 일시
                 .expiration(validity)               // 토큰 만료 일시
                 .signWith(secretKey)                // JJWT 0.12.x 키 기반 자동 알고리즘 매핑 서명
                 .compact();
+    }
+
+    /**
+     * Access Token의 유효 시간을 초 단위로 반환한다.
+     * <p>쿠키 Max-Age, 응답 expiresIn 등 JWT 만료와 동기화가 필요한 모든 곳은
+     * 이 메서드를 단일 출처(Single Source of Truth)로 사용해야 한다.</p>
+     *
+     * @return 토큰 유효 시간(초)
+     */
+    public long getExpirationSeconds() {
+        return tokenValidityInMilliseconds / 1000;
     }
 
     /**

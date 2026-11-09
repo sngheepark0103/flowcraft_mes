@@ -4,6 +4,7 @@ import { ChevronDown, ChevronRight, LogOut } from 'lucide-react';
 import userStore from '../../store/userStore';
 import { RoleLabels } from '../../models/Role';
 import './Sidebar.css';
+import authService from '../../service/auth.service';
 
 export default function Sidebar() {
   const navigate = useNavigate();
@@ -15,8 +16,10 @@ export default function Sidebar() {
   const isMasterPath = location.pathname.startsWith('/master');
   const [isMasterOpen, setIsMasterOpen] = useState(true);
 
-  const handleLogout = () => {
-    clearCurrentUser();
+  const handleLogout = async () => {
+    // 1. 서버에 HttpOnly 쿠키 만료 요청 및 Zustand 상태 클리어
+    await authService.logout();
+    // 2. 로그인 화면으로 이동
     navigate('/login');
   };
 

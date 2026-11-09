@@ -1,45 +1,41 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { Role } from '../models/Role';
 
 /**
  * [FlowCraft MES 사용자 전역 상태 스토어 - Zustand]
  * 
- * - Spring Security 로그인 시 발급받은 사용자 정보와 토큰을 보관합니다.
- * - persist 미들웨어를 통해 브라우저 localStorage에 자동 저장되어 새로고침해도 로그인이 유지됩니다.
+ * - 보안 아키텍처:
+ *   1) 실제 자격 증명(JWT)은 브라우저 HttpOnly 쿠키에 보관되며 localStorage에 저장하지 않습니다.
+ *   2) 앱 기동 시 GET /auth/me를 통해 쿠키 유효성을 확인하므로, persist 없이 순수 메모리 상태로 관리합니다.
+ *   3) authStatus: 'checking' | 'authenticated' | 'unauthenticated' 3단계 상태 관리
  */
-export const SET_CURRENT_USER = 'SET_CURRENT_USER';
-export const CLEAR_CURRENT_USER = 'CLEAR_CURRENT_USER';
 
-export const userStore = create(
-  persist(
-    (set) => ({
-      // 현재 로그인 사용자 정보 (기본값: 개발/테스트 편의를 위해 박승희 연구원 계정 기본 세팅)
-      user: {
-        workerId: 'EMP-9612',
-        workerName: '박승희 연구원',
-        role: Role.ADMIN,
-        token: null,
-      },
+export const useUserStore = create((set) => ({
+  user: null,
+  authStatus: 'checking', // 앱 최소 실행 시 서버 인증 상태 확인 중
 
-      // 로그인 시 사용자 정보 저장
-      setCurrentUser: (user) =>
-        set({
-          user,
-          lastAction: SET_CURRENT_USER,
-        }),
-
-      // 로그아웃 시 사용자 정보 초기화
-      clearCurrentUser: () =>
-        set({
-          user: null,
-          lastAction: CLEAR_CURRENT_USER,
-        }),
+  // 로그인 성공 또는 /auth/me 검증 완료 시 사용자 정보 저장
+  setCurrentUser: (user) =>
+    set({
+      user,
+      authStatus: 'authenticated',
     }),
-    {
-      name: 'flowcraft_current_user', // localStorage 키 이름
-    }
-  )
-);
 
-export default userStore;
+  // 비로그인 상태 확정 (쿠키 없음/만료)
+  setUnauthenticated: () =>
+    set({
+      user: null,
+      authStatus: 'unauthenticated',
+    }),
+
+  // 로그아웃 시 상태 초기화
+  clearCurrentUser: () =>
+    set({
+      user: null,
+      authStatus: 'unauthenticated',
+    }),
+}));
+
+
+
+export default useUserStore;

@@ -4,6 +4,7 @@ import com.flowcraft.mes.domain.user.dto.LoginRequest;
 import com.flowcraft.mes.domain.user.dto.LoginResponse;
 import com.flowcraft.mes.domain.user.dto.LoginSuccessResponse;
 import com.flowcraft.mes.global.common.ApiResponse;
+import com.flowcraft.mes.global.security.UserPrincipal;
 import com.flowcraft.mes.global.security.service.AuthenticationService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -13,10 +14,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
 
 import java.time.Duration;
 
@@ -68,4 +67,40 @@ public class AuthenticationController {
                 .header(HttpHeaders.SET_COOKIE, cookie.toString())
                 .body(ApiResponse.success("로그인에 성공하였습니다.", data));
     }
+
+    @PostMapping("/logout")
+    public ResponseEntity<ApiResponse<Void>> signOut() {
+        // 1. 기존 access_token 쿠키를 즉시 만료(Max-Age=0)시키는 빈 쿠키 생성
+        // 주의: 생성할 때와 동일한 path("/"), httpOnly, secure, sameSite 속성을 맞춰주어야 브라우저가 정확히 덮어쓰고 삭제함
+        ResponseCookie deleteCookie = ResponseCookie.from("access_token", "")
+                .httpOnly(true)
+                .secure(isSecureCookie)
+                .sameSite("Lax")
+                .path("/")
+                .maxAge(0) // 수명을 0초로 설정하여 즉시 삭제 지시
+                .build();
+        // 2. Set-Cookie 헤더에 만료 쿠키를 담아 응답 반환
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, deleteCookie.toString())
+                .body(ApiResponse.success("로그아웃에 성공하였습니다.", null));
+    }
+
+    /**
+     * 현재 세션 사용자 정보 복원 (GET /api/v1/auth/me)
+     * - 새로고침 시 브라우저의 HttpOnly JWT 쿠키를 검증하여 세션을 복구합니다.
+     * - 쿠키가 없거나 만료되었을 경우 JwtAuthenticationFilter에 의해 401 Unauthorized가 반환됩니다.
+     */
+    @GetMapping("/me")
+    public ResponseEntity<ApiResponse<LoginSuccessResponse>> getMe(
+            @AuthenticationPrincipal UserPrincipal principal) {
+
+        LoginSuccessResponse profile = new LoginSuccessResponse(
+                principal.getWorkerId(),
+                principal.getName(),
+                principal.getPlantCode(),
+                principal.getRole()
+        );
+        return ResponseEntity.ok(ApiResponse.success("인증 세션이 유효합니다.", profile));
+    }
+
 }

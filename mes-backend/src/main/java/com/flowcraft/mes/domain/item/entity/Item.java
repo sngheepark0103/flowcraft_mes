@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 
 /**
  * [학습 포인트 - Item 엔티티]
- * 기존 sky_mes의 tb_product와 tb_material을 하나로 정규화한 통합 품목 마스터입니다.
+ * tb_product와 tb_material을 하나로 정규화한 통합 품목 마스터입니다.
  * 
  * 면접 포인트:
  * - @NoArgsConstructor(access = AccessLevel.PROTECTED): JPA 기본 생성자의 접근제한을 protected로 두어 외부에서 무분별한 빈 객체 생성을 차단했습니다.

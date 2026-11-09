@@ -101,4 +101,18 @@ public class UserPrincipal implements UserDetails {
     public boolean isEnabled() {
         return true; // 계정 활성화 여부 (기본 true: 활성 계정)
     }
+
+    /**
+     * 보유 권한 목록에서 단일 역할(Role) 이름을 추출하는 편의 메서드 (예: ROLE_ADMIN)
+     * 권한 목록이 비어 있는 경우 임의의 권한을 부여하지 않고 null을 반환하여 인가 실패(Default-Deny)를 유도한다.
+     */
+    public String getRole() {
+        if (authorities == null || authorities.isEmpty()) {
+            return null;
+        }
+        return authorities.stream()
+                .findFirst()
+                .map(GrantedAuthority::getAuthority)
+                .orElse(null);
+    }
 }

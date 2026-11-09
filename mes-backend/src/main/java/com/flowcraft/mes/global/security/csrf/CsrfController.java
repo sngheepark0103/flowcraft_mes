@@ -1,5 +1,6 @@
 package com.flowcraft.mes.global.security.csrf;
 
+import com.flowcraft.mes.global.common.ApiResponse;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -13,18 +14,17 @@ import org.springframework.web.bind.annotation.RestController;
 public class CsrfController {
 
     /**
-     * 현재 요청에 바인딩된 CSRF 토큰을 반환한다.
+     * CSRF 토큰 발급 트리거.
      * <p>
-     * 이 엔드포인트를 호출하면:
-     * 1. 응답 바디로 CsrfToken(헤더명, 파라미터명, 토큰값)이 반환된다.
-     * 2. 동시에 CookieCsrfTokenRepository에 의해 'XSRF-TOKEN' 쿠키가 브라우저에 저장된다.
+     * token.getToken()을 호출하여 지연 로딩된 CsrfToken을 활성화하고 브라우저에 'XSRF-TOKEN' 쿠키를 발급한다.
+     * 프론트엔드는 document.cookie를 통해 쿠키를 직접 읽어 사용하므로 응답 바디에는 토큰을 노출하지 않는다.
      * </p>
-     *
-     * @param token 스프링 시큐리티가 주입해 주는 현재 CSRF 토큰
-     * @return CSRF 토큰 정보
      */
     @GetMapping("/csrf")
-    public CsrfToken csrf(CsrfToken token) {
-        return token;
+    public ApiResponse<Void> csrf(CsrfToken token) {
+        // 지연 로딩 해제 -> Set-Cookie: XSRF-TOKEN 쿠키 생성 트리거
+        token.getToken();
+
+        return ApiResponse.success("CSRF 토큰이 정상적으로 발급되었습니다.", null);
     }
 }

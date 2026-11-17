@@ -13,6 +13,11 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import com.flowcraft.mes.domain.inventory.exception.InsufficientStockException;
+import com.flowcraft.mes.domain.inventory.exception.InvalidStockQuantityException;
+import com.flowcraft.mes.domain.inventory.exception.InventoryNotFoundException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+
 /**
  * 전역 REST API 예외 처리기 (컨트롤러의 try-catch를 완전히 대체하여 표준 응답 보장).
  */
@@ -80,6 +85,48 @@ public class GlobalExceptionHandler {
         log.warn("인가 실패 - 접근 권한 없음: {}", e.getMessage());
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(ApiResponse.error(HttpStatus.FORBIDDEN.value(), "해당 리소스에 접근할 수 있는 권한이 없습니다."));
+    }
+
+    /**
+     * 재고 원장 미존재 예외 처리 (404 Not Found)
+     */
+    @ExceptionHandler(InventoryNotFoundException.class)
+    public ResponseEntity<ApiResponse<Void>> handleInventoryNotFoundException(InventoryNotFoundException e) {
+        log.warn("재고 원장 조회 실패: {}", e.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ApiResponse.error(HttpStatus.NOT_FOUND.value(), e.getMessage()));
+    }
+
+    /**
+     * 가용 재고 부족 예외 처리 (409 Conflict)
+     */
+    @ExceptionHandler(InsufficientStockException.class)
+    public ResponseEntity<ApiResponse<Void>> handleInsufficientStockException(InsufficientStockException e) {
+        log.warn("재고 출고 차감 실패: {}", e.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ApiResponse.error(HttpStatus.CONFLICT.value(), e.getMessage()));
+    }
+
+    /**
+     * 동시 출고 시 JPA 낙관적 락 충돌 예외 처리 (409 Conflict)
+     * - 다른 작업자가 먼저 재고를 갱신한 경우 충돌 감지 및 롤백
+     */
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    public ResponseEntity<ApiResponse<Void>> handleObjectOptimisticLockingFailure(ObjectOptimisticLockingFailureException e) {
+        log.warn("재고 동시 수정 충돌 감지 (낙관적 락): {}", e.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ApiResponse.error(HttpStatus.CONFLICT.value(), "다른 작업자에 의해 재고가 먼저 변경되었습니다. " +
+                        "최신 재고를 다시 조회한 후 시도해 주세요."));
+    }
+
+    /**
+     * 재고 변동 수량 형식 오류 (400 Bad Request)
+     */
+    @ExceptionHandler(InvalidStockQuantityException.class)
+    public ResponseEntity<ApiResponse<Void>> handleInvalidStockQuantityException(InvalidStockQuantityException e) {
+        log.warn("재고 수량 유효성 검증 실패: {}", e.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.error(HttpStatus.BAD_REQUEST.value(), e.getMessage()));
     }
 
     /**

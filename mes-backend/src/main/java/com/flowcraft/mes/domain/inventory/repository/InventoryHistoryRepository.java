@@ -23,7 +23,7 @@ public interface InventoryHistoryRepository extends JpaRepository<InventoryHisto
             "JOIN FETCH inv.item i " +
             "WHERE inv.id = :inventoryId " +
             "ORDER BY h.id DESC",
-             countQuery = "SELECT COUNT(h) FROM InventoryHistory h WHERE h.inventory,id = :inventoryId")
+             countQuery = "SELECT COUNT(h) FROM InventoryHistory h WHERE h.inventory.id = :inventoryId")
 
     // 특정 재고 원장의 수불 이력 페이징 조회 (최신순)
     Page<InventoryHistory> findByInventoryIdWithDetails(@Param("inventoryId") Long inventoryId, Pageable pageable);

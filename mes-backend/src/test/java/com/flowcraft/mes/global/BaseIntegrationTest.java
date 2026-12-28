@@ -6,6 +6,7 @@ import com.flowcraft.mes.domain.user.entity.Role;
 import com.flowcraft.mes.global.security.jwt.JwtProvider;
 import jakarta.servlet.http.Cookie;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
@@ -27,7 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * <p>엔터프라이즈 아키텍처 원칙:</p>
  * <ul>
  *     <li><b>테스트 데이터 격리(Isolation):</b> {@link Transactional}을 통해 각 테스트 종료 후 DB 자동 롤백 보장</li>
- *     <li><b>속도 최적화(Fast-Track Auth):</b> 재고/생산 등 타 도메인 테스트 시 HTTP 로그인 없이 0.001초만에 JWT 쿠키 생성({@link #createdAdminAuthCookie})</li>
+ *     <li><b>속도 최적화(Fast-Track Auth):</b> 재고/생산 등 타 도메인 테스트 시 HTTP 로그인 없이 0.001초만에 JWT 쿠키 생성({@link #createAdminAuthCookie})</li>
  *     <li><b>실제 HTTP E2E 검증 지원:</b> 인증 도메인 자체 검증을 위한 실제 HTTP 로그인 헬퍼({@link #loginAsAdminHttp}) 병행 제공</li>
  *     <li><b>CSRF 및 거버넌스 상수:</b> XSRF-TOKEN 이중 제출 쿠키 및 헤더 규격 완비</li>
  * </ul>
@@ -59,6 +60,10 @@ public abstract class BaseIntegrationTest {
     @Autowired
     protected JwtProvider jwtProvider; // JWT 토큰 발급 및 서명 검증 유틸
 
+    // application-dev.yml에 정의된 진짜 서버 비밀키를 안전하게 주입받음
+    @Value("${jwt.secret}")
+    private String jwtSecretKey;
+
     // =========================================================================
     // 1. [Fast-Track] 인메모리 인증 쿠키 프로비저닝 (타 도메인 격리 테스트용)
     // =========================================================================
@@ -75,8 +80,12 @@ public abstract class BaseIntegrationTest {
      *
      * @return 유효한 관리자 서명이 포함된 access_token HttpOnly 쿠키
      */
-    protected Cookie createdAdminAuthCookie() {
+    protected Cookie createAdminAuthCookie() {
         return createAuthCookie(ADMIN_WORKER_ID, Role.ROLE_ADMIN.name(), PLANT_ULSAN);
+    }
+
+    protected Cookie createdAdminAuthCookie() {
+        return createAdminAuthCookie();
     }
 
     /**
@@ -84,8 +93,34 @@ public abstract class BaseIntegrationTest {
      *
      * @return 유효한 현장 작업자 서명이 포함된 access_token HttpOnly 쿠키
      */
-    protected Cookie createdWorkerAuthCookie() {
+    protected Cookie createWorkerAuthCookie() {
         return createAuthCookie(WORKER_WORKER_ID, Role.ROLE_WORKER.name(), PLANT_CHANGWON);
+    }
+
+    protected Cookie createdWorkerAuthCookie() {
+        return createWorkerAuthCookie();
+    }
+
+    /**
+     * 만료된(Expired) JWT를 탑재한 access_token 쿠키를 생성한다. (AUTH-013 만료 검증용)
+     * 진짜 서버 비밀키로 서명하되, 만료 시간(expiration)만 과거로 조작하여 ExpiredJwtException 유발
+     */
+    protected Cookie createExpiredAuthCookie() {
+        long pastTime = System.currentTimeMillis() - 10000; // 10초 전에 이미 만료된 과거 시점
+        java.security.Key key = io.jsonwebtoken.security.Keys.hmacShaKeyFor(
+                io.jsonwebtoken.io.Decoders.BASE64.decode(jwtSecretKey));
+        String expiredToken = io.jsonwebtoken.Jwts.builder()
+                .subject(ADMIN_WORKER_ID)
+                .claim("role", Role.ROLE_ADMIN.name())
+                .claim("plantCode", PLANT_ULSAN)
+                .issuedAt(new java.util.Date(pastTime - 10000))
+                .expiration(new java.util.Date(pastTime)) // 만료 시간이 과거
+                .signWith(key)
+                .compact();
+        Cookie cookie = new Cookie(ACCESS_TOKEN_COOKIE_NAME, expiredToken);
+        cookie.setPath("/");
+        cookie.setHttpOnly(true);
+        return cookie;
     }
 
     /**
